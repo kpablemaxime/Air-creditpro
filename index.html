@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="iCredit Pro">
+    <meta name="theme-color" content="#0f172a">
+    <title>iCredit Pro | Gestion des Ventes d'iPhones à Crédit</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icônes Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Styles adaptés mobile-first & Apple/Fintech */
+        body {
+            -webkit-tap-highlight-color: transparent;
+            background-color: #f8fafc;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+
+    <!-- En-tête Fintech / Apple -->
+    <header class="bg-slate-950 text-white sticky top-0 z-30 border-b border-slate-800/80 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Logo & Titre -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 shadow-lg shadow-emerald-500/20 shrink-0">
+                    <i data-lucide="smartphone" class="w-5 h-5 stroke-[2.2]"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-extrabold text-lg tracking-tight text-white">iCredit <span class="text-emerald-400">Pro</span></span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider bg-white/10 text-emerald-300 px-2 py-0.5 rounded-full">BNPL</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">Gestion & sécurisation des ventes d'iPhones à crédit</p>
+                </div>
+            </div>
+
+            <!-- Actions principales -->
+            <div class="flex items-center gap-2">
+                <button onclick="openNewSaleModal()" class="bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-bold text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition shadow-md shadow-emerald-500/20">
+                    <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                    <span>Nouvelle vente à crédit</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu Principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- 1. TABLEAU DE BORD FINANCIER EN TEMPS RÉEL -->
+        <section aria-label="Tableau de bord financier">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900">Tableau de bord</h1>
+                    <p class="text-xs text-slate-500">Suivi en temps réel • Sauvegarde locale active</p>
+                </div>
+                <button onclick="confirmResetDemo()" title="Réinitialiser les données de démonstration" class="text-xs font-medium text-slate-500 hover:text-slate-800 bg-white hover:bg-slate-100 border border-slate-200 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 transition">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Réinitialiser démo</span>
+                </button>
+            </div>
+
+            <!-- Grille KPI Responsive -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <!-- KPI 1 : Chiffre d'affaires -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Chiffre d'affaires</span>
+                        <div class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                            <i data-lucide="trending-up" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="text-base sm:text-xl font-extrabold text-slate-900 truncate" id="kpi-total-ca">0 FCFA</div>
+                    <div class="mt-1.5 text-[11px] text-slate-500">
+                        <span id="kpi-total-count" class="font-semibold text-slate-700">0</span> iPhones financés
+                    </div>
+                </div>
+
+                <!-- KPI 2 : Montant encaissé & Taux de recouvrement -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Encaissé</span>
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i data-lucide="wallet" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="text-base sm:text-xl font-extrabold text-emerald-600 truncate" id="kpi-collected">0 FCFA</div>
+                    <div class="mt-1.5 flex items-center gap-1.5 text-[11px] text-slate-500">
+                        <span>Recouvrement :</span>
+                        <span id="kpi-recovery-rate" class="font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md">0%</span>
+                    </div>
+                </div>
+
+                <!-- KPI 3 : Créances en cours -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Créances en cours</span>
+                        <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="text-base sm:text-xl font-extrabold text-slate-900 truncate" id="kpi-outstanding">0 FCFA</div>
+                    <div class="mt-1.5 text-[11px] text-slate-500">
+                        Reste à percevoir
+                    </div>
+                </div>
+
+                <!-- KPI 4 : Clients en retard -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Clients en retard</span>
+                        <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="text-base sm:text-xl font-extrabold text-rose-600" id="kpi-late-clients">0</div>
+                    <div class="mt-1.5 text-[11px] text-slate-500 truncate">
+                        Impayés : <span id="kpi-late-amount" class="font-semibold text-rose-600">0 FCFA</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. BARRE DE RECHERCHE & FILTRES -->
+        <section aria-label="Liste des dossiers clients" class="space-y-4">
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
+                <!-- Onglets de filtrage (défilement horizontal fluide sur mobile) -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0" id="filter-tabs">
+                    <button data-filter="all" class="filter-tab active shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white transition">
+                        Tous (<span id="badge-all">0</span>)
+                    </button>
+                    <button data-filter="active" class="filter-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                        En cours (<span id="badge-active">0</span>)
+                    </button>
+                    <button data-filter="late" class="filter-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                        En retard (<span id="badge-late">0</span>)
+                    </button>
+                    <button data-filter="paid" class="filter-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                        Soldés (<span id="badge-paid">0</span>)
+                    </button>
+                </div>
+
+                <!-- Recherche instantanée -->
+                <div class="relative w-full md:w-72">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" placeholder="Nom, IMEI, modèle iPhone..." 
+                        class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition">
+                </div>
+            </div>
+
+            <!-- Grille des fiches clients -->
+            <div id="contracts-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Généré dynamiquement par JS -->
+            </div>
+
+            <!-- État vide -->
+            <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="inbox" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-sm font-bold text-slate-900">Aucun dossier correspondant</h3>
+                <p class="text-xs text-slate-500 mt-1">Essayez un autre filtre ou enregistrez une nouvelle vente à crédit.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
+            <span><strong>iCredit Pro</strong> • Solution de financement d'iPhones (FCFA)</span>
+            <span>Données enregistrées localement sur cet appareil</span>
+        </div>
+    </footer>
+
+    <!-- ======================================================================= -->
+    <!-- MODALE 1 : NOUVELLE VENTE À CRÉDIT & SIMULATEUR                         -->
+    <!-- ======================================================================= -->
+    <div id="modal-new-sale" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-slide-up max-h-[92vh] flex flex-col">
+            <!-- Header Modale -->
+            <div class="bg-slate-950 text-white px-5 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400">
+                        <i data-lucide="smartphone" class="w-4 h-4"></i>
+                    </div>
+                    <h2 class="font-bold text-sm sm:text-base">Nouvelle vente d'iPhone à crédit</h2>
+                </div>
+                <button onclick="closeModal('modal-new-sale')" class="text-slate-400 hover:text-white p-1.5 rounded-xl transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Corps Formulaire -->
+            <form id="form-new-sale" class="p-5 sm:p-6 space-y-5 overflow-y-auto">
+                <!-- Étape 1 : Identité Client -->
+                <div class="space-y-3">
+                    <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+                        1. Identité du client (KYC)
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nom complet *</label>
+                            <input type="text" id="field-name" required placeholder="Ex: Kodjo Mensah"
+                                class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Téléphone WhatsApp *</label>
+                            <input type="tel" id="field-phone" required placeholder="Ex: +228 90 12 34 56"
+                                class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">N° CNI / Passeport *</label>
+                            <input type="text" id="field-idcard" required placeholder="Ex: TG-0948271"
+                                class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 2 : Appareil & IMEI -->
+                <div class="space-y-3 pt-2 border-t border-slate-100">
+                    <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-600"></i>
+                        2. Appareil Apple & Sécurité IMEI
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Modèle iPhone *</label>
+                            <input type="text" id="field-model" list="models-list" required placeholder="Ex: iPhone 15 Pro"
+                                class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                            <datalist id="models-list">
+                                <option value="iPhone 12">
+                                <option value="iPhone 13">
+                                <option value="iPhone 13 Pro">
+                                <option value="iPhone 14">
+                                <option value="iPhone 14 Pro Max">
+                                <option value="iPhone 15">
+                                <option value="iPhone 15 Pro">
+                                <option value="iPhone 15 Pro Max">
+                                <option value="iPhone 16 Pro">
+                                <option value="iPhone 16 Pro Max">
+                            </datalist>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Capacité *</label>
+                            <select id="field-capacity" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                                <option value="64 Go">64 Go</option>
+                                <option value="128 Go">128 Go</option>
+                                <option value="256 Go" selected>256 Go</option>
+                                <option value="512 Go">512 Go</option>
+                                <option value="1 To">1 To</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">IMEI (15 chiffres) *</label>
+                            <input type="text" id="field-imei" required maxlength="15" pattern="[0-9]{15}" placeholder="356789104523891"
+                                class="w-full px-3 py-2.5 text-sm font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 3 : Simulateur de Crédit -->
+                <div class="space-y-3 pt-2 border-t border-slate-100">
+                    <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <i data-lucide="calculator" class="w-3.5 h-3.5 text-emerald-600"></i>
+                        3. Simulateur d'échéancier (FCFA)
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Prix total crédit (FCFA) *</label>
+                            <input type="number" id="field-price" required min="50000" step="5000" value="600000"
+                                class="w-full px-3 py-2.5 text-sm font-semibold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Apport initial (FCFA) *</label>
+                            <input type="number" id="field-down" required min="0" step="5000" value="240000"
+                                class="w-full px-3 py-2.5 text-sm font-semibold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Fréquence de paiement *</label>
+                            <select id="field-frequency" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                                <option value="monthly" selected>Mensuelle (chaque mois)</option>
+                                <option value="weekly">Hebdomadaire (chaque semaine)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre d'échéances *</label>
+                            <select id="field-count" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                                <option value="2">2 tranches</option>
+                                <option value="3">3 tranches</option>
+                                <option value="4">4 tranches</option>
+                                <option value="6" selected>6 tranches</option>
+                                <option value="8">8 tranches</option>
+                                <option value="12">12 tranches</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Résultat instantané du simulateur -->
+                    <div class="bg-slate-950 text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-slate-800">
+                        <div>
+                            <span class="text-[11px] text-slate-400 block">Capital restant à financer :</span>
+                            <span class="text-base font-bold text-white" id="sim-capital">360 000 FCFA</span>
+                        </div>
+                        <div class="sm:text-right">
+                            <span class="text-[11px] text-emerald-400 font-semibold block">Montant par échéance :</span>
+                            <span class="text-lg font-extrabold text-emerald-400" id="sim-installment">60 000 FCFA / mois</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Boutons validation -->
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeModal('modal-new-sale')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">
+                        Annuler
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl shadow-md shadow-emerald-500/20 transition flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        Créer le dossier
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- MODALE 2 : ÉCHÉANCIER COMPLET & CONTRÔLE VERROUILLAGE                   -->
+    <!-- ======================================================================= -->
+    <div id="modal-schedule" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-slide-up max-h-[90vh] flex flex-col">
+            <div class="bg-slate-950 text-white px-5 py-4 flex items-center justify-between shrink-0">
+                <div>
+                    <h2 class="font-bold text-sm sm:text-base" id="sched-title">Échéancier client</h2>
+                    <p class="text-[11px] text-slate-400" id="sched-subtitle">iPhone • IMEI</p>
+                </div>
+                <button onclick="closeModal('modal-schedule')" class="text-slate-400 hover:text-white p-1.5 rounded-xl transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-4" id="sched-body">
+                <!-- Injecté dynamiquement -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- MODALE 3 : RELANCE WHATSAPP PERSONNALISÉE                               -->
+    <!-- ======================================================================= -->
+    <div id="modal-whatsapp" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-slide-up">
+            <div class="bg-emerald-600 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    <h2 class="font-bold text-sm sm:text-base">Relance client WhatsApp</h2>
+                </div>
+                <button onclick="closeModal('modal-whatsapp')" class="text-emerald-100 hover:text-white p-1 rounded-xl transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span class="text-slate-500">Client : <strong class="text-slate-900" id="wa-name">-</strong></span>
+                    <span class="font-mono font-semibold text-slate-700" id="wa-phone">-</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Message généré (modifiable) :</label>
+                    <textarea id="wa-text" rows="6" class="w-full p-3.5 text-sm bg-emerald-50/40 border border-emerald-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-800 leading-relaxed"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" onclick="copyWaMessage()" class="px-4 py-3 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        Copier le message
+                    </button>
+                    <a id="wa-link" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-3 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                        Ouvrir WhatsApp
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- MODALE 4 : CONFIRMATION RÉINITIALISATION (Sans confirm() natif)         -->
+    <!-- ======================================================================= -->
+    <div id="modal-reset" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4 animate-slide-up">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+                <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-slate-900">Réinitialiser les données ?</h3>
+                <p class="text-xs text-slate-500 mt-1">Cela restaurera les 4 dossiers clients de démonstration initiaux.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button onclick="closeModal('modal-reset')" class="py-2.5 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+                    Annuler
+                </button>
+                <button onclick="executeResetDemo()" class="py-2.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition">
+                    Confirmer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteneur Notifications Toast -->
+    <div id="toast-box" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+
+    <!-- ======================================================================= -->
+    <!-- LOGIQUE JAVASCRIPT & SAUVEGARDE LOCALSTORAGE                            -->
+    <!-- ======================================================================= -->
+    <script>
+        const STORAGE_KEY = 'icredit_pro_contracts_v1';
+
+        // Données de démonstration réalistes
+        const DEFAULT_CONTRACTS = [
+            {
+                id: 'DOS-101',
+                clientName: 'Koffi Mensah',
+                phone: '+228 90 45 12 88',
+                idCard: 'TG-0849201',
+                model: 'iPhone 15 Pro Max',
+                capacity: '256 Go',
+                imei: '358942110482910',
+                lockStatus: 'unlocked', // 'unlocked' | 'locked'
+                totalPrice: 780000,
+                downPayment: 300000,
+                frequency: 'monthly',
+                status: 'active', // 'active' | 'late' | 'paid'
+                schedule: [
+                    { label: 'Apport initial', amount: 300000, dueDate: '10 Oct. 2026', paid: true, paidDate: '10 Oct. 2026' },
+                    { label: 'Mensualité 1/6', amount: 80000, dueDate: '10 Nov. 2026', paid: true, paidDate: '09 Nov. 2026' },
+                    { label: 'Mensualité 2/6', amount: 80000, dueDate: '10 Déc. 2026', paid: false, paidDate: null },
+                    { label: 'Mensualité 3/6', amount: 80000, dueDate: '10 Jan. 2027', paid: false, paidDate: null },
+                    { label: 'Mensualité 4/6', amount: 80000, dueDate: '10 Fév. 2027', paid: false, paidDate: null },
+                    { label: 'Mensualité 5/6', amount: 80000, dueDate: '10 Mar. 2027', paid: false, paidDate: null },
+                    { label: 'Mensualité 6/6', amount: 80000, dueDate: '10 Avr. 2027', paid: false, paidDate: null }
+                ]
+            },
+            {
+                id: 'DOS-102',
+                clientName: 'Amina Diallo',
+                phone: '+225 07 58 91 34 10',
+                idCard: 'CI-992837465',
+                model: 'iPhone 14 Pro',
+                capacity: '128 Go',
+                imei: '354120987612345',
+                lockStatus: 'locked',
+                totalPrice: 540000,
+                downPayment: 240000,
+                frequency: 'monthly',
+                status: 'late',
+                schedule: [
+                    { label: 'Apport initial', amount: 240000, dueDate: '02 Sept. 2026', paid: true, paidDate: '02 Sept. 2026' },
+                    { label: 'Mensualité 1/4', amount: 75000, dueDate: '02 Oct. 2026', paid: true, paidDate: '03 Oct. 2026' },
+                    { label: 'Mensualité 2/4', amount: 75000, dueDate: '02 Nov. 2026', paid: true, paidDate: '05 Nov. 2026' },
+                    { label: 'Mensualité 3/4', amount: 75000, dueDate: '02 Déc. 2026', paid: false, paidDate: null, overdue: true },
+                    { label: 'Mensualité 4/4', amount: 75000, dueDate: '02 Jan. 2027', paid: false, paidDate: null }
+                ]
+            },
+            {
+                id: 'DOS-103',
+                clientName: 'Jean-Baptiste Lawson',
+                phone: '+229 97 33 21 09',
+                idCard: 'BJ-2024-88371',
+                model: 'iPhone 13',
+                capacity: '128 Go',
+                imei: '352901847563920',
+                lockStatus: 'unlocked',
+                totalPrice: 390000,
+                downPayment: 150000,
+                frequency: 'monthly',
+                status: 'paid',
+                schedule: [
+                    { label: 'Apport initial', amount: 150000, dueDate: '10 Août 2026', paid: true, paidDate: '10 Août 2026' },
+                    { label: 'Mensualité 1/3', amount: 80000, dueDate: '10 Sept. 2026', paid: true, paidDate: '09 Sept. 2026' },
+                    { label: 'Mensualité 2/3', amount: 80000, dueDate: '10 Oct. 2026', paid: true, paidDate: '10 Oct. 2026' },
+                    { label: 'Mensualité 3/3', amount: 80000, dueDate: '10 Nov. 2026', paid: true, paidDate: '08 Nov. 2026' }
+                ]
+            },
+            {
+                id: 'DOS-104',
+                clientName: 'Fatou Ndiaye',
+                phone: '+221 77 642 19 80',
+                idCard: 'SN-19950412-0034',
+                model: 'iPhone 16 Pro',
+                capacity: '256 Go',
+                imei: '359012348765129',
+                lockStatus: 'unlocked',
+                totalPrice: 850000,
+                downPayment: 350000,
+                frequency: 'weekly',
+                status: 'late',
+                schedule: [
+                    { label: 'Apport initial', amount: 350000, dueDate: '01 Nov. 2026', paid: true, paidDate: '01 Nov. 2026' },
+                    { label: 'Semaine 1/5', amount: 100000, dueDate: '08 Nov. 2026', paid: true, paidDate: '08 Nov. 2026' },
+                    { label: 'Semaine 2/5', amount: 100000, dueDate: '15 Nov. 2026', paid: true, paidDate: '16 Nov. 2026' },
+                    { label: 'Semaine 3/5', amount: 100000, dueDate: '22 Nov. 2026', paid: false, paidDate: null, overdue: true },
+                    { label: 'Semaine 4/5', amount: 100000, dueDate: '29 Nov. 2026', paid: false, paidDate: null, overdue: true },
+                    { label: 'Semaine 5/5', amount: 100000, dueDate: '06 Déc. 2026', paid: false, paidDate: null }
+                ]
+            }
+        ];
+
+        let contracts = [];
+        let activeFilter = 'all';
+        let searchTerm = '';
+
+        // --- PERSISTANCE LOCALSTORAGE ---
+        function loadContracts() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    contracts = JSON.parse(raw);
+                } else {
+                    contracts = JSON.parse(JSON.stringify(DEFAULT_CONTRACTS));
+                    saveContracts();
+                }
+            } catch (e) {
+                contracts = JSON.parse(JSON.stringify(DEFAULT_CONTRACTS));
+            }
+        }
+
+        function saveContracts() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(contracts));
+            } catch (e) {
+                console.warn('Erreur sauvegarde locale', e);
+            }
+        }
+
+        // --- CALCULS FINANCIERS ---
+        function formatFCFA(val) {
+            return new Intl.NumberFormat('fr-FR').format(Math.round(val)) + ' FCFA';
+        }
+
+        function getPaidTotal(contract) {
+            return contract.schedule.filter(s => s.paid).reduce((acc, s) => acc + s.amount, 0);
+        }
+
+        function getRemainingTotal(contract) {
+            return Math.max(0, contract.totalPrice - getPaidTotal(contract));
+        }
+
+        function getNextUnpaid(contract) {
+            return contract.schedule.find(s => !s.paid);
+        }
+
+        // --- MISE À JOUR DU TABLEAU DE BORD ---
+        function renderKPIs() {
+            let totalCA = 0;
+            let totalCollected = 0;
+            let lateClients = 0;
+            let lateAmount = 0;
+
+            let cAll = contracts.length;
+            let cActive = 0;
+            let cLate = 0;
+            let cPaid = 0;
+
+            contracts.forEach(c => {
+                totalCA += c.totalPrice;
+                totalCollected += getPaidTotal(c);
+
+                if (c.status === 'paid') {
+                    cPaid++;
+                } else if (c.status === 'late') {
+                    cLate++;
+                    lateClients++;
+                    const overdueTotal = c.schedule.filter(s => !s.paid && s.overdue).reduce((sum, s) => sum + s.amount, 0);
+                    lateAmount += overdueTotal > 0 ? overdueTotal : (getNextUnpaid(c)?.amount || 0);
+                } else {
+                    cActive++;
+                }
+            });
+
+            const outstanding = Math.max(0, totalCA - totalCollected);
+            const rate = totalCA > 0 ? Math.round((totalCollected / totalCA) * 100) : 0;
+
+            document.getElementById('kpi-total-ca').textContent = formatFCFA(totalCA);
+            document.getElementById('kpi-total-count').textContent = cAll;
+            document.getElementById('kpi-collected').textContent = formatFCFA(totalCollected);
+            document.getElementById('kpi-recovery-rate').textContent = `${rate}%`;
+            document.getElementById('kpi-outstanding').textContent = formatFCFA(outstanding);
+            document.getElementById('kpi-late-clients').textContent = lateClients;
+            document.getElementById('kpi-late-amount').textContent = formatFCFA(lateAmount);
+
+            document.getElementById('badge-all').textContent = cAll;
+            document.getElementById('badge-active').textContent = cActive;
+            document.getElementById('badge-late').textContent = cLate;
+            document.getElementById('badge-paid').textContent = cPaid;
+        }
+
+        // --- AFFICHAGE DES DOSSIERS CLIENTS ---
+        function renderContracts() {
+            const container = document.getElementById('contracts-list');
+            const empty = document.getElementById('empty-state');
+
+            const filtered = contracts.filter(c => {
+                const matchFilter = activeFilter === 'all' || c.status === activeFilter;
+                const q = searchTerm.toLowerCase().trim();
+                const matchSearch = !q || 
+                    c.clientName.toLowerCase().includes(q) ||
+                    c.model.toLowerCase().includes(q) ||
+                    c.imei.includes(q) ||
+                    c.idCard.toLowerCase().includes(q) ||
+                    c.id.toLowerCase().includes(q);
+                return matchFilter && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            container.innerHTML = filtered.map(c => {
+                const paid = getPaidTotal(c);
+                const remaining = getRemainingTotal(c);
+                const pct = Math.min(100, Math.round((paid / c.totalPrice) * 100));
+                const next = getNextUnpaid(c);
+
+                // Badge statut paiement
+                let statusPill = '';
+                let barColor = 'bg-emerald-500';
+                let borderClass = 'border-slate-200/90';
+
+                if (c.status === 'paid') {
+                    statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <i data-lucide="check-circle-2" class="w-3 h-3"></i> Soldé
+                    </span>`;
+                } else if (c.status === 'late') {
+                    statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span> En retard
+                    </span>`;
+                    barColor = 'bg-amber-500';
+                    borderClass = 'border-rose-200';
+                } else {
+                    statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> En cours
+                    </span>`;
+                }
+
+                // Badge verrouillage MDM
+                const lockBadge = c.lockStatus === 'locked'
+                    ? `<button onclick="toggleLockStatus('${c.id}')" title="Cliquer pour déverrouiller" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-600 text-white hover:bg-rose-700 transition">
+                        <i data-lucide="lock" class="w-3 h-3"></i> Verrouillé
+                       </button>`
+                    : `<button onclick="toggleLockStatus('${c.id}')" title="Cliquer pour verrouiller à distance" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-200/80 text-slate-700 hover:bg-slate-300 transition">
+                        <i data-lucide="unlock" class="w-3 h-3 text-emerald-600"></i> Actif
+                       </button>`;
+
+                // Bouton d'encaissement rapide
+                const collectBtn = c.status === 'paid'
+                    ? `<button disabled class="flex-1 bg-slate-100 text-slate-400 text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-not-allowed">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i> Soldé
+                       </button>`
+                    : `<button onclick="collectNext('${c.id}')" class="flex-1 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition shadow-sm">
+                        <i data-lucide="banknote" class="w-4 h-4"></i> Encaisser ${formatFCFA(next.amount)}
+                       </button>`;
+
+                return `
+                <article class="bg-white rounded-2xl border ${borderClass} shadow-sm p-4 sm:p-5 flex flex-col justify-between space-y-4">
+                    <!-- En-tête fiche -->
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-bold text-slate-900 text-base">${c.clientName}</h3>
+                                <span class="text-[10px] font-mono font-semibold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">${c.id}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1">
+                                <span class="flex items-center gap-1"><i data-lucide="phone" class="w-3 h-3 text-slate-400"></i> ${c.phone}</span>
+                                <span class="flex items-center gap-1"><i data-lucide="id-card" class="w-3 h-3 text-slate-400"></i> ${c.idCard}</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                            ${statusPill}
+                        </div>
+                    </div>
+
+                    <!-- Encart iPhone + IMEI + Sécurité -->
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="smartphone" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-slate-900 truncate">${c.model} • ${c.capacity}</div>
+                                <div class="text-[11px] font-mono text-slate-500 truncate">IMEI: <span class="text-slate-700 font-semibold">${c.imei}</span></div>
+                            </div>
+                        </div>
+                        <div class="shrink-0">
+                            ${lockBadge}
+                        </div>
+                    </div>
+
+                    <!-- Progression financière -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-500">Payé : <strong class="text-slate-900">${formatFCFA(paid)}</strong> / ${formatFCFA(c.totalPrice)}</span>
+                            <span class="font-extrabold ${pct === 100 ? 'text-emerald-600' : 'text-slate-800'}">${pct}%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-slate-500">
+                            <span>Reste : <strong class="text-slate-700">${formatFCFA(remaining)}</strong></span>
+                            <span>${next ? `Prochaine : <strong class="${c.status === 'late' ? 'text-rose-600' : 'text-slate-700'}">${next.dueDate}</strong>` : 'Toutes tranches réglées'}</span>
+                        </div>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="pt-2 border-t border-slate-100 flex items-center gap-2">
+                        ${collectBtn}
+                        <button onclick="openWhatsApp('${c.id}')" title="Relance WhatsApp" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/80 transition flex items-center gap-1.5 shrink-0">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Relance WhatsApp</span>
+                        </button>
+                        <button onclick="openSchedule('${c.id}')" title="Voir l'échéancier" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0">
+                            <i data-lucide="calendar" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Échéancier</span>
+                        </button>
+                    </div>
+                </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- ACTIONS SUR DOSSIERS ---
+        function collectNext(id) {
+            const contract = contracts.find(c => c.id === id);
+            if (!contract) return;
+            const next = getNextUnpaid(contract);
+            if (!next) return;
+
+            next.paid = true;
+            next.overdue = false;
+            next.paidDate = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+
+            const unpaidLeft = contract.schedule.filter(s => !s.paid);
+            if (unpaidLeft.length === 0) {
+                contract.status = 'paid';
+                contract.lockStatus = 'unlocked';
+            } else {
+                const hasOverdue = unpaidLeft.some(s => s.overdue);
+                contract.status = hasOverdue ? 'late' : 'active';
+                if (!hasOverdue) contract.lockStatus = 'unlocked';
+            }
+
+            saveContracts();
+            renderKPIs();
+            renderContracts();
+            showToast(`Encaissement de ${formatFCFA(next.amount)} validé pour ${contract.clientName} !`, 'success');
+        }
+
+        function toggleLockStatus(id) {
+            const contract = contracts.find(c => c.id === id);
+            if (!contract) return;
+            contract.lockStatus = contract.lockStatus === 'locked' ? 'unlocked' : 'locked';
+            saveContracts();
+            renderContracts();
+            const msg = contract.lockStatus === 'locked'
+                ? `Commande de verrouillage envoyée sur l'IMEI ${contract.imei}`
+                : `Appareil déverrouillé pour ${contract.clientName}`;
+            showToast(msg, contract.lockStatus === 'locked' ? 'warning' : 'success');
+        }
+
+        // --- MODALE ÉCHÉANCIER ---
+        function openSchedule(id) {
+            const c = contracts.find(item => item.id === id);
+            if (!c) return;
+
+            document.getElementById('sched-title').textContent = `${c.clientName} • ${c.id}`;
+            document.getElementById('sched-subtitle').textContent = `${c.model} (${c.capacity}) • IMEI : ${c.imei}`;
+
+            const paid = getPaidTotal(c);
+            const rem = getRemainingTotal(c);
+
+            const rows = c.schedule.map(s => {
+                let badge = '';
+                if (s.paid) {
+                    badge = `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                        <i data-lucide="check" class="w-3 h-3"></i> Payé (${s.paidDate})
+                    </span>`;
+                } else if (s.overdue) {
+                    badge = `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">
+                        <i data-lucide="alert-circle" class="w-3 h-3"></i> En retard
+                    </span>`;
+                } else {
+                    badge = `<span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">À venir</span>`;
+                }
+
+                return `
+                <tr class="border-b border-slate-100 last:border-0">
+                    <td class="py-3 px-3 text-xs font-semibold text-slate-800">${s.label}</td>
+                    <td class="py-3 px-3 text-xs text-slate-500">${s.dueDate}</td>
+                    <td class="py-3 px-3 text-xs font-bold text-slate-900">${formatFCFA(s.amount)}</td>
+                    <td class="py-3 px-3 text-right">${badge}</td>
+                </tr>
+                `;
+            }).join('');
+
+            document.getElementById('sched-body').innerHTML = `
+                <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 text-center">
+                    <div>
+                        <span class="text-[10px] uppercase font-semibold text-slate-400 block">Prix Total</span>
+                        <span class="text-xs sm:text-sm font-extrabold text-slate-900">${formatFCFA(c.totalPrice)}</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] uppercase font-semibold text-slate-400 block">Encaissé</span>
+                        <span class="text-xs sm:text-sm font-extrabold text-emerald-600">${formatFCFA(paid)}</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] uppercase font-semibold text-slate-400 block">Reste dû</span>
+                        <span class="text-xs sm:text-sm font-extrabold text-slate-900">${formatFCFA(rem)}</span>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-100 text-[10px] uppercase text-slate-500 font-bold">
+                            <tr>
+                                <th class="py-2.5 px-3">Tranche</th>
+                                <th class="py-2.5 px-3">Échéance</th>
+                                <th class="py-2.5 px-3">Montant</th>
+                                <th class="py-2.5 px-3 text-right">Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+            `;
+
+            openModal('modal-schedule');
+            lucide.createIcons();
+        }
+
+        // --- MODALE RELANCE WHATSAPP ---
+        function openWhatsApp(id) {
+            const c = contracts.find(item => item.id === id);
+            if (!c) return;
+
+            const next = getNextUnpaid(c);
+            const rem = getRemainingTotal(c);
+
+            document.getElementById('wa-name').textContent = c.clientName;
+            document.getElementById('wa-phone').textContent = c.phone;
+
+            let text = '';
+            if (c.status === 'paid') {
+                text = `Bonjour ${c.clientName}, félicitations ! Votre crédit pour l'${c.model} ${c.capacity} (IMEI: ${c.imei}) est totalement soldé. Merci pour votre confiance !`;
+            } else if (c.status === 'late') {
+                text = `Bonjour ${c.clientName}, rappel urgent : votre ${next.label} de ${formatFCFA(next.amount)} (prévue le ${next.dueDate}) pour votre ${c.model} (IMEI: ${c.imei}) est en retard. Merci de régulariser aujourd'hui afin de maintenir l'appareil actif. Solde restant : ${formatFCFA(rem)}.`;
+            } else {
+                text = `Bonjour ${c.clientName}, petit rappel concernant votre prochaine échéance (${next.label}) de ${formatFCFA(next.amount)} prévue le ${next.dueDate} pour votre ${c.model}. Reste à solder : ${formatFCFA(rem)}. Merci !`;
+            }
+
+            const area = document.getElementById('wa-text');
+            area.value = text;
+
+            const syncLink = () => {
+                const digits = c.phone.replace(/[^0-9]/g, '');
+                document.getElementById('wa-link').href = `https://wa.me/${digits}?text=${encodeURIComponent(area.value)}`;
+            };
+            area.oninput = syncLink;
+            syncLink();
+
+            openModal('modal-whatsapp');
+            lucide.createIcons();
+        }
+
+        function copyWaMessage() {
+            const area = document.getElementById('wa-text');
+            area.select();
+            document.execCommand('copy');
+            showToast('Message copié dans le presse-papiers !', 'success');
+        }
+
+        // --- SIMULATEUR & CRÉATION NOUVELLE VENTE ---
+        const fPrice = document.getElementById('field-price');
+        const fDown = document.getElementById('field-down');
+        const fFreq = document.getElementById('field-frequency');
+        const fCount = document.getElementById('field-count');
+
+        function refreshSimulator() {
+            const price = parseFloat(fPrice.value) || 0;
+            const down = parseFloat(fDown.value) || 0;
+            const count = parseInt(fCount.value) || 1;
+            const unitLabel = fFreq.value === 'weekly' ? 'semaine' : 'mois';
+
+            const capital = Math.max(0, price - down);
+            const perInstallment = Math.round(capital / count);
+
+            document.getElementById('sim-capital').textContent = formatFCFA(capital);
+            document.getElementById('sim-installment').textContent = `${formatFCFA(perInstallment)} / ${unitLabel}`;
+        }
+
+        [fPrice, fDown].forEach(el => el.addEventListener('input', refreshSimulator));
+        [fFreq, fCount].forEach(el => el.addEventListener('change', refreshSimulator));
+
+        function openNewSaleModal() {
+            refreshSimulator();
+            openModal('modal-new-sale');
+        }
+
+        document.getElementById('form-new-sale').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('field-name').value.trim();
+            const phone = document.getElementById('field-phone').value.trim();
+            const idCard = document.getElementById('field-idcard').value.trim();
+            const model = document.getElementById('field-model').value.trim();
+            const capacity = document.getElementById('field-capacity').value;
+            const imei = document.getElementById('field-imei').value.trim();
+            const totalPrice = parseFloat(fPrice.value);
+            const downPayment = parseFloat(fDown.value);
+            const freq = fFreq.value;
+            const count = parseInt(fCount.value);
+
+            if (downPayment >= totalPrice) {
+                showToast("L'apport initial doit être inférieur au prix total.", 'error');
+                return;
+            }
+
+            const capital = totalPrice - downPayment;
+            const stepAmount = Math.round(capital / count);
+            const now = new Date();
+            const nowStr = now.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+
+            const schedule = [
+                { label: 'Apport initial', amount: downPayment, dueDate: nowStr, paid: true, paidDate: nowStr }
+            ];
+
+            for (let i = 1; i <= count; i++) {
+                const dt = new Date(now);
+                if (freq === 'weekly') {
+                    dt.setDate(dt.getDate() + i * 7);
+                } else {
+                    dt.setMonth(dt.getMonth() + i);
+                }
+                const dtStr = dt.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+                const amount = (i === count) ? (capital - stepAmount * (count - 1)) : stepAmount;
+                const prefix = freq === 'weekly' ? 'Semaine' : 'Mensualité';
+
+                schedule.push({
+                    label: `${prefix} ${i}/${count}`,
+                    amount: amount,
+                    dueDate: dtStr,
+                    paid: false,
+                    paidDate: null
+                });
+            }
+
+            const newContract = {
+                id: `DOS-${101 + contracts.length}`,
+                clientName: name,
+                phone: phone,
+                idCard: idCard,
+                model: model,
+                capacity: capacity,
+                imei: imei,
+                lockStatus: 'unlocked',
+                totalPrice: totalPrice,
+                downPayment: downPayment,
+                frequency: freq,
+                status: 'active',
+                schedule: schedule
+            };
+
+            contracts.unshift(newContract);
+            saveContracts();
+            this.reset();
+            refreshSimulator();
+            closeModal('modal-new-sale');
+            renderKPIs();
+            renderContracts();
+            showToast(`Dossier ${newContract.id} créé pour ${name} !`, 'success');
+        });
+
+        // --- RÉINITIALISATION & UI UTILITAIRES ---
+        function confirmResetDemo() {
+            openModal('modal-reset');
+            lucide.createIcons();
+        }
+
+        function executeResetDemo() {
+            contracts = JSON.parse(JSON.stringify(DEFAULT_CONTRACTS));
+            saveContracts();
+            closeModal('modal-reset');
+            renderKPIs();
+            renderContracts();
+            showToast('Données de démonstration restaurées.', 'success');
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        document.querySelectorAll('.filter-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-tab').forEach(b => {
+                    b.classList.remove('bg-slate-900', 'text-white', 'font-bold');
+                    b.classList.add('bg-slate-100', 'text-slate-600', 'font-semibold');
+                });
+                btn.classList.remove('bg-slate-100', 'text-slate-600', 'font-semibold');
+                btn.classList.add('bg-slate-900', 'text-white', 'font-bold');
+                activeFilter = btn.dataset.filter;
+                renderContracts();
+            });
+        });
+
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            searchTerm = e.target.value;
+            renderContracts();
+        });
+
+        function showToast(message, type = 'success') {
+            const box = document.getElementById('toast-box');
+            const el = document.createElement('div');
+            const icon = type === 'error' ? 'alert-circle' : (type === 'warning' ? 'lock' : 'check-circle-2');
+            const color = type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-950 text-white';
+            const iconTint = type === 'error' ? 'text-white' : (type === 'warning' ? 'text-amber-400' : 'text-emerald-400');
+
+            el.className = `${color} text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl border border-white/10 flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0 max-w-sm`;
+            el.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 ${iconTint} shrink-0"></i><span>${message}</span>`;
+
+            box.appendChild(el);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        // --- INITIALISATION AU CHARGEMENT ---
+        window.addEventListener('DOMContentLoaded', () => {
+            loadContracts();
+            refreshSimulator();
+            renderKPIs();
+            renderContracts();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
